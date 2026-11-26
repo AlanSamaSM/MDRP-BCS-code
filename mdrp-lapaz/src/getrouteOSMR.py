@@ -35,6 +35,7 @@ def _get_session():
         return _session
 
     s = requests.Session()
+    s.headers["Connection"] = "close"
     retries = Retry(
         total=int(os.environ.get('OSRM_MAX_RETRIES', '5')),
         backoff_factor=float(os.environ.get('OSRM_BACKOFF_FACTOR', '1.0')),

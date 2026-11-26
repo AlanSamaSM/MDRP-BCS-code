@@ -36,10 +36,10 @@ docker compose up -d osrm
 docker compose run --rm sim bash reproduce.sh smoke
 ```
 
-`smoke` simula el escenario S1 con la semilla 2025, con ambas políticas, y compara los cuatro CSV resultantes con los de `results/experiments/20261024_repro_check/`. Tarda unos 2 min. El resultado esperado es:
+`smoke` simula el escenario S1 con la semilla 2025, con ambas políticas, y compara los cuatro CSV resultantes con los de `results/experiments/20261024_repro_check/`. Tarda alrededor de 1 min. El resultado esperado es:
 
 ```
-Comparación <fecha>_smoke vs 20261024_repro_check: 4 archivos idénticos, 0 diferentes
+Comparación <fecha>_smoke vs 20261024_repro_check: 4 idénticos, 0 diferentes
 ```
 
 `bash reproduce.sh help` lista todos los objetivos. Para detener el servidor, use `docker compose down`.
@@ -49,23 +49,23 @@ Comparación <fecha>_smoke vs 20261024_repro_check: 4 archivos idénticos, 0 dif
 Cada objetivo de `reproduce.sh` corre con `docker compose run --rm sim bash reproduce.sh <objetivo>`.
 
 - Cada corrida escribe en una carpeta nueva `results/experiments/<fecha>_<objetivo>/`.
-- Al terminar, el script compara byte a byte los CSV por semilla con la corrida de referencia.
+- Al terminar, `scripts/compare_runs.py` compara los CSV por semilla con la corrida de referencia. Clasifica cada archivo como idéntico (mismos bytes), igual salvo redondeo (números iguales con tolerancia relativa de 1e-9) o diferente.
 - Las corridas de referencia no se modifican.
 - Las bitácoras quedan en `results/logs/`.
 
 | Objetivo | Qué ejecuta | Referencia | Tiempo aprox.* |
 |---|---|---|---|
-| `smoke` | S1, semilla 2025, OSRM | `20261024_repro_check` | 2 min |
+| `smoke` | S1, semilla 2025, OSRM | `20261024_repro_check` | 1 min |
 | `smoke-euclid` | S1, semilla 2025, sin OSRM (línea recta a 651.1 m/min) | `20261023_232220_euclid` | < 1 min |
-| `circuity` | Circuidad κ y velocidad media de la red, 10 184 pares restaurante–cliente | `results/circuity/` | 2 min |
-| `main` | Campaña principal: S1–S4 × semillas 2025–2034 × FCFS/RH (80 corridas), estadística, figuras y verificaciones | `20261023_233115_osrm` | 50 min |
+| `circuity` | Circuidad κ y velocidad media de la red, 10 184 pares restaurante–cliente | `results/circuity/` | < 1 min |
+| `main` | Campaña principal: S1–S4 × semillas 2025–2034 × FCFS/RH (80 corridas), estadística, figuras y verificaciones | `20261023_233115_osrm` | 10 min |
 | `euclid` | Primer control: línea recta a la velocidad media de OSRM (651.1 m/min) | `20261023_232220_euclid` | 1 min |
 | `kappa` | Segundo control: línea recta a 651.1 / κ = 472.1 m/min | `20261024_euclid_kappa` | 1 min |
-| `updfirst` | Orden inverso de las fases de cada época (registrar rutas y luego asignar) | `20261024_updfirst_osrm` | 50 min |
-| `timing` | Tiempo de cómputo por escenario, semilla 2025, un proceso | `20261024_timing_S*` | 6 min |
-| `all` | Todo lo anterior y `paper` | | 2 h |
+| `updfirst` | Orden inverso de las fases de cada época (registrar rutas y luego asignar) | `20261024_updfirst_osrm` | 10 min |
+| `timing` | Tiempo de cómputo por escenario, semilla 2025, un proceso | `20261024_timing_S*` | 4 min |
+| `all` | Todo lo anterior y `paper` | | 30 min |
 
-\* Con 5 procesos en paralelo en un Apple M1 Pro; en otro equipo o bajo Docker puede variar. Los segundos de cómputo que reporta el artículo se midieron de forma nativa en ese equipo, así que `timing` los reproduce solo en orden de magnitud. Su comparación byte a byte sí debe salir idéntica.
+\* Medido con Docker Desktop en un Apple M1 Pro; las campañas usan 5 procesos en paralelo. En otro equipo puede variar. Los segundos de cómputo que reporta el artículo se midieron sin Docker en ese mismo equipo, así que `timing` los reproduce solo en orden de magnitud. Su comparación de los CSV sí debe salir idéntica.
 
 `reproduce.sh` corre estos comandos (ejemplo con la campaña principal):
 
@@ -204,8 +204,11 @@ bash reproduce.sh smoke
 
 ## Notas de reproducibilidad
 
-- **El simulador es determinista.** Con la misma instancia, la misma versión de OSRM, los mismos datos y las versiones de `requirements.txt`, cada corrida produce los mismos CSV byte a byte.
-- **Origen de las corridas de referencia:** las corridas con OSRM se generaron con el binario oficial `osrm-routed` 5.27.1 para macOS arm64 sobre estos mismos archivos. La imagen Docker usa la misma versión, y `smoke` verifica que las rutas coinciden.
+- **El simulador es determinista.** Con la misma instancia, la misma versión de OSRM, los mismos datos y las versiones de `requirements.txt`, cada corrida produce los mismos CSV.
+- **Origen de las corridas de referencia:** las corridas con OSRM se generaron con el binario oficial `osrm-routed` 5.27.1 para macOS arm64 sobre estos mismos archivos. En Docker (Linux arm64, OSRM 5.27.1) se obtuvieron los mismos CSV byte a byte.
+- **Controles euclidianos en otra plataforma:** las órdenes salen idénticas, pero la distancia y el tiempo de manejo de los repartidores pueden variar en el último dígito (diferencia relativa ≈ 1e-13). Se debe a que la distancia Haversine se calcula con la librería matemática del sistema. `compare` reporta esos archivos como iguales salvo redondeo. Con OSRM no ocurre, porque las distancias las calcula el servidor.
+- **Prueba de Wilcoxon por orden** (`statistical_tests.csv`): entre plataformas, el estadístico W puede variar en una unidad por empates a nivel de punto flotante; el p-valor no cambia. Las pruebas por semilla, que son las que usa el artículo, salen idénticas.
+- **Instancias:** con las versiones de `requirements.txt`, `make_synth_orders.py` regenera byte a byte los CSV de `data/`.
 - **Columnas que cambian entre corridas:** `FCFS Time (s)` y `RH Time (s)` de `experiment_comparison.csv` dependen del equipo, y valen 0 cuando la corrida se analiza con `--analyze-only`. Las fechas de `experiment_metadata.json` y de los PDF de las figuras también cambian. Por eso `compare` solo compara los CSV por semilla.
 - **Mapas:** cada corrida reescribe los mapas de ejemplo en `results/maps/`; no se versionan.
 

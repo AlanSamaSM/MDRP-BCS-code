@@ -25,7 +25,7 @@ Uso: bash reproduce.sh <objetivo> [argumentos]
   updfirst       Orden inverso de las fases de cada época (Tabla 4)
   timing         Tiempo de cómputo por escenario, semilla 2025, un proceso
   all            Todo lo anterior, en ese orden
-  compare A B    Compara byte a byte los CSV por semilla de las corridas A y B
+  compare A B    Compara los CSV por semilla de las corridas A y B (bytes y, si difieren, números)
   stats RUN      Estadística, figuras y verificaciones de una corrida existente
   paper [args]   Cifras del artículo a partir de las corridas de referencia (results/paper/)
 
@@ -51,20 +51,7 @@ EOF
 }
 
 compare() {
-  local new=$EXP/$1 ref=$EXP/$2 ok=0 bad=0 rel
-  [ -d "$new" ] || { echo "No existe $new"; return 1; }
-  [ -d "$ref" ] || { echo "No existe $ref"; return 1; }
-  for f in "$new"/S*_seed*/*.csv; do
-    rel=${f#"$new"/}
-    if cmp -s "$f" "$ref/$rel"; then
-      ok=$((ok + 1))
-    else
-      bad=$((bad + 1))
-      echo "  DIFERENTE: $rel"
-    fi
-  done
-  echo "Comparación $1 vs $2: $ok archivos idénticos, $bad diferentes"
-  [ "$ok" -gt 0 ] && [ "$bad" -eq 0 ]
+  "$PY" scripts/compare_runs.py "$EXP/$1" "$EXP/$2"
 }
 
 campaign() {
