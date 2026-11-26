@@ -4,6 +4,8 @@ title: "MDRP La Paz: simulador de despacho de entregas de comida sobre la red vi
 version: 1.0.0
 date-released: 2026-11-26
 license: MIT
+repository-code: "https://github.com/AlanSamaSM/mdrp-lapaz-bcs"
+url: "https://github.com/AlanSamaSM/mdrp-lapaz-bcs"
 authors:
   - family-names: "Sánchez Martínez"
     given-names: "Alan José Marcos"

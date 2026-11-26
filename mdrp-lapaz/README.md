@@ -30,8 +30,8 @@ Las rutas y los tiempos de viaje se consultan a un servidor [OSRM](https://proje
 ## Inicio rápido
 
 ```bash
-git clone <URL-del-repositorio> mdrp-lapaz
-cd mdrp-lapaz
+git clone https://github.com/AlanSamaSM/mdrp-lapaz-bcs.git
+cd mdrp-lapaz-bcs
 docker compose up -d osrm
 docker compose run --rm sim bash reproduce.sh smoke
 ```
