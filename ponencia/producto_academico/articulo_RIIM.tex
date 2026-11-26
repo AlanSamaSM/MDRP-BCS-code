@@ -145,15 +145,15 @@
 \end{center}
 
 \section{Resumen}
-Las plataformas de entrega de comida deciden sin conocer los pedidos futuros, si asignan cada orden
+Las plataformas de entrega de comida deciden, sin conocer los pedidos futuros, si asignan cada orden
 al repartidor libre más cercano o si esperan unos minutos para agrupar órdenes y coordinar la
 asignación. Este trabajo evalúa en qué condiciones conviene coordinar en una ciudad media mexicana,
-La Paz, B.C.S., y cuanto cambia la evaluación al usar la red vial real. Se construyó un simulador de
+La Paz, B.C.S., y cuánto cambia la evaluación al usar la red vial real. Se construyó un simulador de
 código abierto que obtiene los tiempos de viaje de OSRM sobre OpenStreetMap y compara una política
 reactiva (FCFS) con una heurística de horizonte rodante (RH) en cuatro niveles de saturación de la
-flota, con diez instancias sintéticas por nivel. Con una flota holgada, FCFS entrega 1.4~min antes;
-con 26 o más pedidos por repartidor en la jornada, RH reduce el tiempo de entrega en todas las
-instancias, hasta en 67\,\%. Las distancias euclidianas subestiman los tiempos de entrega y el
+flota, con diez instancias sintéticas por nivel. Con 18 pedidos por repartidor en la jornada, FCFS
+entrega antes; desde 26, RH reduce el tiempo de entrega en todas las instancias (hasta 63--67\,\%),
+y el cambio ocurre entre ambos niveles. Las distancias euclidianas subestiman los tiempos de entrega y el
 beneficio de coordinar.
 
 {\semibold\fontsize{12}{14.6}\selectfont\color{riimazul}Palabras clave}: \textit{enrutamiento dinámico, horizonte rodante, OpenStreetMap, simulación}
@@ -166,8 +166,9 @@ work evaluates under which conditions coordination pays off in a mid-sized Mexic
 B.C.S., and how much the evaluation changes when the real road network is used. An open-source
 simulator was built that obtains travel times from OSRM over OpenStreetMap and compares a reactive
 policy (FCFS) with a rolling-horizon heuristic (RH) at four fleet saturation levels, with ten
-synthetic instances per level. With a slack fleet, FCFS delivers 1.4~min earlier; with 26 or more
-orders per courier over the day, RH reduces delivery time in every instance, by up to 67\,\%.
+synthetic instances per level. With 18 orders per courier over the day, FCFS delivers earlier;
+from 26 onward, RH reduces delivery time in every instance (by up to 63--67\,\%), and the policy
+switch lies between these two levels.
 Euclidean distances underestimate both delivery times and the benefit of coordination.
 
 {\semibold\fontsize{12}{14.6}\selectfont\color{riimazul}Key words}: \textit{dynamic routing, rolling horizon, OpenStreetMap, simulation}
@@ -192,15 +193,23 @@ costo, porque algunas órdenes esperan a que se forme el agrupamiento o a que se
 que ellas, y un beneficio, porque cada viaje atiende más pedidos. El balance entre ambos depende de
 cuántos repartidores hay frente a la demanda.
 
-La evidencia disponible sobre este balance proviene de entornos muy distintos a una ciudad media. RH
-se evaluó con instancias que reproducen áreas metropolitanas de Estados Unidos y con tiempos de viaje
-calculados como la distancia euclidiana multiplicada por un factor constante \cite{Reyes2018}. En
-instancias pequeñas resueltas a optimalidad, su \textit{Click-to-Door} promedio queda apenas un
-4\,\% por encima del óptimo \cite{Yildiz2019}, pero no se ha reportado cómo cambia su ventaja frente
-a una política reactiva conforme varía el tamaño de la flota. Otras formulaciones del problema
-incorporan la incertidumbre en los tiempos de preparación \cite{Ulmer2021} o la estimación del tiempo
-de llegada, cuya desviación respecto a lo prometido pesa en la satisfacción del cliente tanto como la
-rapidez misma \cite{Hildebrandt2022}.
+RH se evaluó con instancias que reproducen áreas metropolitanas de Estados Unidos y con tiempos de
+viaje calculados como la distancia euclidiana multiplicada por un factor constante \cite{Reyes2018},
+y en instancias pequeñas resueltas a optimalidad su \textit{Click-to-Door} promedio queda apenas un
+4\,\% por encima del óptimo \cite{Yildiz2019}. Otras formulaciones incorporan la incertidumbre en los
+tiempos de preparación \cite{Ulmer2021} o la estimación del tiempo de llegada \cite{Hildebrandt2022},
+y una revisión reciente muestra que la investigación sobre estas plataformas se concentra en asignar,
+rutear y despachar órdenes, con optimización y, cada vez más, con aprendizaje automático
+\cite{Ashraf2025}. Con datos reales de Meituan, posponer la asignación de forma estratégica reduce el
+costo en 12\,\%, con la mayor mejora en los picos de demanda con escasez de repartidores
+\cite{Auad2026}, y una heurística que agrupa y pospone, evaluada en un simulador abierto validado con
+esos datos, reduce el \textit{Click-to-Door} frente a una política miope \cite{deJong2026}. Con
+simulación basada en agentes se ha comparado una política miope con dos que reoptimizan, bajo
+distintos niveles de demanda y de disponibilidad de repartidores \cite{Simoni2023}, y FoodMatch agrupa
+y asigna órdenes sobre la red vial con datos reales de grandes ciudades \cite{Joshi2022}. Estos
+trabajos miden cuánto mejora una política coordinada a otra de referencia; aquí interesa, en cambio,
+a partir de qué nivel de saturación de la flota deja de convenir la política reactiva, en una ciudad
+media y sobre su red vial.
 
 La forma de medir los tiempos de viaje añade una segunda fuente de error. Las distancias por la red
 vial suelen ser entre 1.2 y 1.4 veces mayores que en línea recta, y en problemas con ventanas de
@@ -217,18 +226,22 @@ recorridos más largos que la línea recta. De ahí surge la pregunta que guía 
 \textit{en una ciudad media, ¿en qué condiciones de saturación de la flota conviene coordinar los
 despachos en lugar de asignar cada pedido al llegar, y cuánto cambia esa evaluación al usar la red
 vial real en lugar de distancias euclidianas?} La pregunta se divide en tres: cómo varía la ventaja
-de RH con la saturación y a partir de qué nivel cambia la política más conveniente (PI1); cuánto más largos son los
+de RH con la saturación y entre qué niveles cambia la política más conveniente (PI1); cuánto más largos son los
 trayectos por la red y cuánto cambia la comparación al ignorarla (PI2); y si la evaluación puede
 hacerse de forma reproducible, con recursos modestos y solo con herramientas de código abierto (PI3).
 
-Las contribuciones corresponden a esas tres preguntas: (i)~una comparación pareada de FCFS y RH en
-cuatro niveles de saturación, con prueba estadística por instancia, que ubica el punto a partir del
-cual coordinar compensa; (ii)~la medición de la circuidad de la red urbana de La Paz y dos escenarios
-de control con distancias euclidianas que separan el efecto de la red del efecto de la política; y
-(iii)~un entorno de simulación reproducible, construido sobre OpenStreetMap y OSRM, que ejecuta un
-día de operación en alrededor de un minuto en una computadora portátil. El estudio no propone un
-algoritmo nuevo ni compara RH con políticas del estado del arte: su objetivo es caracterizar cuándo
-conviene coordinar en un entorno realista.
+De trabajos previos se toman la formulación del MDRP y las políticas FCFS y RH \cite{Reyes2018}, el
+algoritmo \textit{Contraction Hierarchies} \cite{Geisberger2008} y el servidor OSRM
+\cite{LuxenVetter2011}; el estudio no propone un algoritmo nuevo, sino que caracteriza cuándo
+conviene coordinar en un entorno simulado realista. Sus aportaciones propias corresponden a las tres
+preguntas: (i)~una comparación pareada de FCFS y RH en cuatro niveles de saturación, con prueba
+estadística por instancia y una prueba de robustez al orden de las fases de cada época, que acota el
+intervalo de saturación en el que coordinar empieza a compensar; (ii)~la medición de la circuidad de
+la red urbana de La Paz y dos escenarios de control con distancias euclidianas que separan el efecto
+de la red del de la política, y el de trayectos más largos del de la forma de la red; y (iii)~un
+entorno de simulación abierto y reproducible, construido sobre OpenStreetMap y OSRM y aplicado a una
+ciudad media mexicana, que ejecuta un día de operación en alrededor de un minuto en una computadora
+portátil.
 
 \section{Metodología}
 
@@ -278,23 +291,20 @@ $\to$ cliente y sus tiempos se obtienen de OSRM, y el repartidor queda compromet
 viaje lleva una sola orden.
 
 \textbf{RH (política coordinada).} Sigue el esquema de \cite{Reyes2018} y en cada época $t$ ejecuta
-cinco pasos. Primero, delimita las órdenes que entran a la optimización: de las órdenes ya reveladas y
-aún no entregadas, $\mathcal{O}_t$, solo considera las que estarán listas dentro del horizonte de
-asignación $\Delta_u$, es decir, $U_t = \{o \in \mathcal{O}_t : e_o \leq t + \Delta_u\}$; planear
-órdenes cuya comida tardará mucho en estar lista sería poco útil en un entorno que cambia cada pocos
-minutos.
+cinco pasos. Primero, de las órdenes reveladas y aún no entregadas, $\mathcal{O}_t$, toma las que
+estarán listas dentro del horizonte de asignación $\Delta_u$:
+$U_t = \{o \in \mathcal{O}_t : e_o \leq t + \Delta_u\}$.
 
 Segundo, estima cuántas órdenes conviene juntar en cada viaje. El tamaño objetivo de agrupamiento
-$Z_t$ compara la demanda próxima con la oferta próxima: el numerador cuenta las órdenes que estarán
-listas en los siguientes $\Delta_1$ minutos, y el denominador, los repartidores en turno, libres u
-ocupados, que quedarán disponibles en los siguientes $\Delta_2$ minutos, donde $e^{avail}_c$ es el
-instante en que el repartidor $c$ termina su ruta actual:
+$Z_t$ compara las órdenes que estarán listas en los siguientes $\Delta_1$ minutos con los
+repartidores en turno, libres u ocupados, que quedarán disponibles en los siguientes $\Delta_2$
+minutos, donde $e^{avail}_c$ es el instante en que $c$ termina su ruta actual:
 \begin{equation}
   Z_t = \left\lceil \frac{|\{o \in \mathcal{O}_t : e_o \leq t + \Delta_1\}|}
                         {|\{c \in \mathcal{C}_{turno}(t) : e^{avail}_c \leq t + \Delta_2\}|} \right\rceil.
   \label{eq:zt}
 \end{equation}
-Si hay tantos repartidores como ordenes, $Z_t = 1$ y cada orden tiende a viajar sola; si la flota se
+Si hay tantos repartidores como órdenes, $Z_t = 1$ y cada orden tiende a viajar sola; si la flota se
 satura, $Z_t$ crece y se forman agrupamientos más grandes. $Z_t$ se acota en 5, y ningún agrupamiento
 puede superar $B_{max} = 4$ órdenes.
 
@@ -318,8 +328,7 @@ cada orden al agrupamiento donde su costo es menor.
 Cuarto, asigna agrupamientos a repartidores. Los agrupamientos se clasifican en tres grupos de
 prioridad: urgentes, cuando ningún repartidor puede entregar su orden más antigua dentro del objetivo
 $\tau$; retrasados, cuando el objetivo aún es alcanzable pero ningún repartidor llega al restaurante
-antes de que la comida esté lista; y normales. Los grupos se resuelven en ese orden, para que los
-urgentes obtengan primero a los repartidores más cercanos. En cada grupo se resuelve un problema de
+antes de que la comida esté lista; y normales; los grupos se resuelven en ese orden. En cada grupo se resuelve un problema de
 asignación lineal, en el que cada repartidor recibe a lo más un agrupamiento, con el peso
 \begin{equation}
   w_{c,B} = \frac{|B|}{T_{delivery}(c,B)} - \theta\,\bigl(t_{pickup}(c,B) - e_B\bigr) - P_g.
@@ -334,8 +343,8 @@ se obtiene de forma exacta con un algoritmo de tipo húngaro \cite{Kuhn1955}.
 Quinto, el compromiso en dos etapas de \cite{Reyes2018} decide qué parte de la asignación se
 ejecuta. Si el repartidor llega al restaurante y todas las órdenes estarán listas dentro de la época,
 o si alguna orden lleva más de $\Delta_x$ minutos lista, se fija la ruta completa. En otro caso, el
-repartidor solo se dirige al restaurante, como un preposicionamiento, y en la época siguiente el
-agrupamiento puede crecer o cambiar de repartidor con las órdenes que se hayan revelado.
+repartidor solo se dirige al restaurante y, en la época siguiente, el agrupamiento puede crecer o
+cambiar de repartidor.
 
 \subsection{Entorno de simulación reproducible}
 La Figura~\ref{fig:arquitectura} resume el entorno. El extracto de OpenStreetMap de Baja California
@@ -392,13 +401,19 @@ sintética. Las llegadas siguen un proceso de Poisson no homogéneo con intensid
   + A_e \exp\!\left(-\frac{(t-\mu_e)^2}{2\sigma^2}\right),
   \label{eq:lambda}
 \end{equation}
-siguiendo el patrón bimodal observado en entregas de última milla \cite{Wu2024}. A falta de datos
-locales, los parámetros son supuestos: ventana operativa de 08:00 a 19:00, picos en $\mu_m = $ 09:00
-y $\mu_e = $ 17:00, $\lambda_0 = 0.6$ órdenes/min, $A_m = 2.4$, $A_e = 2.0$ y $\sigma = 45$~min. El perfil se escala para
-obtener alrededor de mil órdenes por día (entre 988 y 1\,047 según la semilla). El tiempo de
-preparación es $\max(5, \mathcal{N}(12, 3^2))$~min. Los 25 restaurantes y los clientes se ubican
-por muestreo uniforme dentro de un polígono de 8.4~km$^2$ del centro urbano, y cada cliente se asocia
-a un restaurante situado a entre 2 y 5~km en línea recta. Todos los repartidores comparten un turno
+siguiendo el patrón observado en entregas de última milla \cite{Wu2024}. De ese conjunto, que es de
+paquetería, se toman la ventana operativa (08:00 a 19:00) y la hora de los picos ($\mu_m = $ 09:00 y
+$\mu_e = $ 17:00). No son las horas de comida en México, pero no alteran los resultados, porque el
+simulador no depende de la hora. Los demás
+parámetros son supuestos ($\lambda_0 = 0.6$ órdenes/min, $A_m = 2.4$, $A_e = 2.0$ y
+$\sigma = 45$~min) y hacen que en la hora pico lleguen unos 176 pedidos, casi el doble del promedio
+horario. El perfil se escala para obtener alrededor de mil órdenes por día (entre 988 y 1\,047
+según la semilla). El tiempo de preparación, $\max(5, \mathcal{N}(12, 3^2))$~min, se supone corto,
+poco variable e igual en todos los restaurantes: el 95\,\% de las órdenes está lista en 17~min. Como
+no hay datos de dónde se concentran los pedidos, los 25 restaurantes (el número de establecimientos
+de un extracto de OpenStreetMap) y los clientes se ubican de forma uniforme en un polígono de
+8.4~km$^2$ del centro urbano. Cada cliente se asocia a un restaurante a unos 2~km o más en línea
+recta, lo que excluye entregas muy cortas (2.4~km en promedio y 4.2~km como máximo). Todos los repartidores comparten un turno
 que inicia 15~min antes del primer pedido y termina una hora después del último \textit{ready time},
 y parten del centroide de los restaurantes. La flota se dimensiona a partir de la razón de
 saturación $\rho$, el número objetivo de pedidos por repartidor en la jornada:
@@ -483,14 +498,13 @@ S4 & 224.88 & 73.63 & $-67.3$ & 321.10 & 186.18 & $-42.0$ & 6.2  & 42.5 & $+36.3
 \end{tabular*}
 \end{table}
 
-La Figura~\ref{fig:boxplot} muestra la distribución completa del \textit{Click-to-Door}. En S1 ambas
-cajas son casi idénticas y quedan por debajo del objetivo de 40~min; desde S2, la distribución de
-FCFS se alarga hacia valores de varias horas, mientras que la de RH se mantiene compacta y con la
-mediana cerca del objetivo.
+En la Figura~\ref{fig:boxplot}, las cajas de S1 son casi idénticas y quedan bajo el objetivo de
+40~min; desde S2, la distribución de FCFS se alarga hasta varias horas y la de RH se mantiene
+compacta, con la mediana cerca del objetivo.
 
 \begin{figure}[htbp]
 \centering
-\begin{tikzpicture}[y=0.0100cm, x=1cm, font=\footnotesize]
+\begin{tikzpicture}[y=0.0072cm, x=1cm, font=\footnotesize]
   \foreach \p/\esc in {0/S1 ($\rho=18$), 1/S2 ($\rho=26$), 2/S3 ($\rho=35$), 3/S4 ($\rho=52$)} {
     \begin{scope}[xshift=\p*4.15cm]
       \draw[black!60] (0,0) rectangle (3.6,390);
@@ -532,8 +546,11 @@ supera a FCFS en las diez semillas, tanto en CtD como en SLA, con $p = 0.0020$, 
 admite la prueba con $n = 10$, y $|r_{rb}| = 1$. En S1 la ventaja de FCFS en CtD es significativa
 pero pequeña, y la diferencia en SLA no lo es. La prueba de Friedman confirma que la magnitud del
 efecto cambia con la saturación ($\chi^2_F = 30.0$, $p < 0.001$). La Figura~\ref{fig:saturacion}
-resume la respuesta a PI1: las curvas de CtD se cruzan entre $\rho = 18$ y $\rho = 26$, y por encima
-de ese punto la ventaja de coordinar crece con la carga.
+resume la respuesta a PI1: las curvas de CtD se cruzan entre $\rho = 18$ y $\rho = 26$ (el punto exacto no
+se determina, porque no se evaluaron niveles intermedios), y por encima de ese punto la ventaja de coordinar crece con la carga.
+Esto concuerda con lo observado con datos de Meituan, donde la mayor mejora de posponer la
+asignación ocurre cuando escasean los repartidores \cite{Auad2026}; aquí, además, con una flota
+holgada conviene más la política reactiva.
 
 \begin{table}[htbp]
 \centering
@@ -594,6 +611,43 @@ discontinua marca el objetivo $\tau = 40$~min.}
 \label{fig:saturacion}
 \end{figure}
 
+\subsection{Sensibilidad al orden de las fases de cada época}
+En cada época, el simulador primero asigna y después registra las rutas terminadas, por lo que un
+repartidor que termina a mitad de una época queda libre hasta la siguiente y espera entre 5 y 10~min
+su nuevo viaje. El orden inverso (registrar y luego asignar) representa mejor la operación: cada
+decisión usa el estado actualizado, la única espera es la propia época (0 a 5~min) y el tiempo mínimo
+entre el fin de un viaje y la siguiente recolección baja de 8.4--8.9 a 3.3--5.0~min, lo que
+corresponde al regreso al restaurante. Como la espera adicional ocurre una vez por viaje y FCFS hace
+un viaje por pedido, la configuración base favorece a RH. Para medir su efecto se repitieron las 80
+corridas con el orden inverso (Tabla~\ref{tab:orden}). FCFS es la política que más mejora (en S2 su
+CtD baja de 56.1 a 36.4~min), y la reducción del CtD con RH en S2 pasa de 36.8 a 14.8\,\%. Aun así,
+FCFS gana en S1, ahora por 6.8~min, y RH en S2--S4, en CtD y SLA en las diez semillas ($p = 0.002$),
+y el cambio de política sigue entre $\rho = 18$ y $\rho = 26$. La configuración base es, por tanto,
+una cota superior de la ventaja de RH. Salvo indicación, los demás resultados corresponden a ella,
+porque con ella se corrieron también los controles de la red vial y el efecto de la red se compara
+con la misma configuración.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Sensibilidad al orden de las fases (promedio de 10 semillas). Base: asignar y luego registrar
+las rutas terminadas; inversa: registrar y luego asignar. $\Delta$ es el cambio de RH respecto a FCFS.}
+\label{tab:orden}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}l rr rr ll@{}}
+\toprule
+& \multicolumn{2}{c}{$\Delta$ CtD medio (\%)} & \multicolumn{2}{c}{$\Delta$ SLA (pp)} & \multicolumn{2}{c}{Gana en CtD (semillas)} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(l){6-7}
+Esc. & Base & Inversa & Base & Inversa & Base & Inversa \\
+\midrule
+S1 & $+4.8$  & $+29.9$ & $-1.1$  & $-14.7$ & FCFS (8/10) & FCFS (10/10) \\
+S2 & $-36.8$ & $-14.8$ & $+31.5$ & $+19.6$ & RH (10/10)  & RH (10/10) \\
+S3 & $-58.2$ & $-41.5$ & $+50.3$ & $+34.6$ & RH (10/10)  & RH (10/10) \\
+S4 & $-67.3$ & $-63.1$ & $+36.3$ & $+45.1$ & RH (10/10)  & RH (10/10) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Eficiencia operativa y agrupamiento}
 La Tabla~\ref{tab:eficiencia} explica el origen de la ventaja de RH. Aun en S1, RH reduce la espera
 de la comida lista en el restaurante (RtP), porque en los picos de demanda la flota se ocupa por completo y
@@ -603,8 +657,7 @@ utilización de la flota menor que FCFS en S1--S3: con la misma flota, entrega l
 tiempo de conducción y, en S4, convierte ese margen en pedidos entregados. El tamaño de agrupamiento
 crece con la saturación; en S1 una cuarta parte de los pedidos (25.4\,\%) viaja sola y en S4 el
 80.9\,\% viaja en agrupamientos de tres o cuatro. El costo por pedido solo difiere en S1, donde muchos
-repartidores reciben el pago mínimo y RH concentra las entregas en menos de ellos; desde S2 ambos
-convergen al pago por orden.
+repartidores reciben el pago mínimo.
 
 \begin{table}[htbp]
 \centering
@@ -646,51 +699,52 @@ que responde a la pregunta PI2.
 Toda la cadena (OpenStreetMap, OSRM y Python) es de código abierto, las instancias se regeneran a
 partir de semillas fijas y cada corrida pasa verificaciones automáticas de integridad: ninguna orden
 se recoge antes de estar lista ni se entrega antes de recogerse, no hay entregas duplicadas y ninguna
-ruta recurrió a la estimación de respaldo en línea recta (de haber fallado OSRM). Con 1\,038 órdenes, simular un día toma
+ruta usó la estimación de respaldo en línea recta. Con 1\,038 órdenes, simular un día toma
 entre 1.8 y 2.7~segundos con FCFS y entre 57 y 80~segundos con RH, incluidas las consultas a OSRM, con menos de
 225~MB de memoria por proceso, en una computadora portátil con procesador Apple M1 Pro y 16~GB de
 RAM. Esto responde a PI3: la evaluación es reproducible y no requiere infraestructura especializada.
 
 \subsection{Limitaciones}
-El reloj del simulador avanza en épocas de 5~min. En cada época primero se asignan los pedidos y
-después se registran las rutas terminadas, de modo que un repartidor que termina a mitad de una época
-queda libre hasta la siguiente y espera entre 5 y 10~min su nuevo viaje. Como esta espera ocurre una
-vez por viaje, perjudica más a FCFS, que hace un viaje por pedido. Para comprobar que no determina el
-resultado, se repitieron las 80 corridas sobre la red vial con el orden inverso (primero se registran
-las rutas terminadas y luego se asigna): FCFS sigue ganando en S1 y RH en S2--S4 en todas las
-semillas, y el cruce permanece entre S1 y S2. La reducción del CtD baja a 14.6\,\% en S2, 41.4\,\% en
-S3 y 63.0\,\% en S4, por lo que las magnitudes dependen de este detalle de implementación, pero las
-conclusiones se mantienen. Además, la demanda es
-sintética: sigue el patrón bimodal de la recolección de paquetes en LaDe con parámetros supuestos, no
-calibrados con la demanda local de comida, y el tipo de ciudad influye en el
-comportamiento de la última milla \cite{MunozVillamizar2021}. Los tiempos de preparación y de
-servicio son homogéneos, la red se considera sin congestión y las ubicaciones se muestrean de forma
-uniforme dentro del dominio urbano.
+Las dos configuraciones de la Tabla~\ref{tab:orden} usan épocas de 5~min; un FCFS continuo, sin
+épocas, no tendría esa espera, y la ventaja real de RH podría ser algo menor que en la configuración
+inversa.
+
+Los parámetros de demanda, preparación y ubicación no están calibrados con datos de La Paz, así que
+los resultados comparan las políticas según la carga por repartidor y no predicen tiempos de entrega
+reales. Sin evaluarlo aquí, cada supuesto puede mover el intervalo de cambio: picos más altos lo
+llevarían a valores menores de $\rho$, porque la flota es fija toda la jornada; más restaurantes, a
+valores mayores, porque RH solo agrupa órdenes del mismo restaurante; y una preparación más variable \cite{Ulmer2021} reduciría la ventaja de RH,
+porque cada agrupamiento espera a su última orden. Además, los tiempos de servicio son fijos, la red
+no tiene congestión y el tipo de ciudad influye en la última milla \cite{MunozVillamizar2021}. El
+sentido del resultado (coordinar conviene con la flota saturada) debería mantenerse; calibrar el
+modelo con datos locales queda como trabajo a futuro.
 
 \section{Trabajo a futuro}
-Quedan pendientes seis líneas de trabajo: calibrar la demanda, los tiempos de preparación y la
-ubicación de restaurantes y clientes con datos locales de una plataforma de entregas o de encuestas;
-explorar valores de $\rho$ entre 18 y 26 para ubicar con precisión el punto de cruce y evaluar
-políticas híbridas que activen la coordinación solo cuando la carga lo justifique; incorporar
-velocidades dependientes de la hora para representar la congestión; ampliar el dominio a toda la
-mancha urbana, incluidos los trayectos que rodean la ensenada de La Paz; comparar RH con políticas
-anticipatorias basadas en aprendizaje automático sobre el mismo entorno; y evaluar la escalabilidad
-del simulador con instancias de mayor tamaño.
+Quedan pendientes seis líneas de trabajo: calibrar la demanda, la preparación y las ubicaciones con
+datos locales; explorar valores de $\rho$ entre 18 y 26 para
+ubicar con precisión el punto de cruce y evaluar políticas híbridas que coordinen solo cuando la
+carga lo justifique; incorporar velocidades dependientes de la hora; ampliar el dominio a toda la
+mancha urbana; comparar RH con políticas anticipatorias basadas en aprendizaje automático
+\cite{Auad2026, deJong2026}; y evaluar la escalabilidad con instancias mayores.
 
 \section{Conclusiones}
-En las instancias evaluadas del centro urbano de La Paz, coordinar los despachos no compensa cuando
-la flota es holgada, pero sí a partir de una saturación moderada. Con una flota dimensionada para 18
-pedidos por repartidor en la jornada, FCFS entrega 1.4~min antes que RH y el cumplimiento del SLA es
-equivalente. Con 26 o más pedidos por repartidor, RH reduce el tiempo de entrega y mejora el
-cumplimiento del servicio en todas las semillas, y cuando la flota es escasa entrega prácticamente
-todos los pedidos que FCFS deja pendientes. Para un operador, esto sugiere que la decisión de
-coordinar debe tomarse en función de la carga esperada por repartidor y no de forma fija.
+En las instancias simuladas del centro urbano de La Paz, coordinar los despachos no compensa cuando
+la flota es holgada, pero sí a partir de una saturación moderada. Con 18 pedidos por repartidor en
+la jornada, FCFS entrega antes que RH (entre 1.4 y 6.8~min, según el orden de las fases del
+simulador). Con 26 o más, RH reduce el tiempo de entrega y mejora el cumplimiento del servicio en
+todas las semillas, y cuando la flota es escasa entrega prácticamente todos los pedidos que FCFS
+deja pendientes. El cambio de política ocurre entre 18 y 26 pedidos por repartidor; como no se
+evaluaron niveles intermedios, este intervalo no debe leerse como un umbral preciso. Estos
+resultados se mantienen con ambos órdenes de fases, y lo que cambia es la magnitud de la ventaja.
+Además, los trayectos por la red son en promedio 38\,\% más largos que en línea recta, y un modelo
+euclidiano subestima tanto los tiempos de entrega como el beneficio de coordinar.
 
-La red vial importa para esta decisión. Los trayectos reales son en promedio 38\,\% más largos que
-en línea recta, y un modelo euclidiano subestima tanto los tiempos de entrega como el beneficio de
-coordinar. Finalmente, toda la evaluación puede reproducirse con herramientas abiertas en una
-computadora portátil, lo que la hace accesible para operadores y desarrolladores de ciudades medias
-que no cuentan con servicios comerciales de rutas.
+Para una operación real, estos resultados sugieren, sin constituir todavía una recomendación, que la
+decisión de coordinar podría tomarse en función de la carga esperada por repartidor y no de forma
+fija, y que conviene evaluarla sobre la red vial y no con distancias en línea recta. Su traslado a
+la práctica requiere calibrar el modelo con la demanda local, los tiempos de preparación reales y la
+congestión, que no se representaron en este estudio. Finalmente, la evaluación se reproduce con software abierto en una
+computadora portátil, accesible a ciudades medias sin servicios comerciales de rutas.
 
 \begin{thebibliography}{99}
 
@@ -719,6 +773,31 @@ F. D. Hildebrandt y M. W. Ulmer, ``Supervised learning for arrival time estimati
 meal delivery,'' \textit{Transportation Science}, vol.~56, no.~4, pp.~1058--1084, 2022,
 doi: 10.1287/trsc.2021.1095.
 
+\bibitem{Ashraf2025}
+S. Ashraf y A. K. Bardhan, ``Decision models for order fulfillment processes of online food delivery
+platforms: A systematic review,'' \textit{International Journal of Production Research}, vol.~63,
+no.~13, pp.~4991--5029, 2025, doi: 10.1080/00207543.2024.2440747.
+
+\bibitem{Auad2026}
+R. Auad, F. Lagos y T. Lagos, ``Data-driven optimization for meal delivery: A reinforcement learning
+approach for order-courier assignment and routing at Meituan,'' \textit{Transportation Science}, en
+prensa, 2026, doi: 10.1287/trsc.2025.0129.
+
+\bibitem{deJong2026}
+N. de Jong, I. Bakir y K. J. Roodbergen, ``The meal delivery routing problem with courier behavior
+and graph neural networks,'' \textit{Transportation Science}, en prensa, 2026,
+doi: 10.1287/trsc.2025.0133.
+
+\bibitem{Simoni2023}
+M. D. Simoni y M. Winkenbach, ``Crowdsourced on-demand food delivery: An order batching and
+assignment algorithm,'' \textit{Transportation Research Part C: Emerging Technologies}, vol.~149,
+art.~104055, 2023, doi: 10.1016/j.trc.2023.104055.
+
+\bibitem{Joshi2022}
+M. Joshi, A. Singh, S. Ranu, A. Bagchi, P. Karia y P. Kala, ``FoodMatch: Batching and matching for
+food delivery in dynamic road networks,'' \textit{ACM Transactions on Spatial Algorithms and
+Systems}, vol.~8, no.~1, pp.~1--25, 2022, doi: 10.1145/3494530.
+
 \bibitem{Boyaci2021}
 B. Boyacı, T. H. Dang y A. N. Letchford, ``Vehicle routing on road networks: How good is Euclidean
 approximation?,'' \textit{Computers \& Operations Research}, vol.~129, art.~105197, 2021,
@@ -728,14 +807,6 @@ doi: 10.1016/j.cor.2020.105197.
 R. H. M. Pereira, M. Saraiva, D. Herszenhut, C. K. V. Braga y M. W. Conway, ``r5r: Rapid realistic
 routing on multimodal transport networks with R5 in R,'' \textit{Findings}, 2021,
 doi: 10.32866/001c.21262.
-
-\bibitem{Kuhn1955}
-H. W. Kuhn, ``The Hungarian method for the assignment problem,'' \textit{Naval Research Logistics
-Quarterly}, vol.~2, no.~1--2, pp.~83--97, 1955, doi: 10.1002/nav.3800020109.
-
-\bibitem{Boeing2022}
-G. Boeing, ``Street network models and indicators for every urban area in the world,''
-\textit{Geographical Analysis}, vol.~54, no.~3, pp.~519--535, 2022, doi: 10.1111/gean.12281.
 
 \bibitem{Geisberger2008}
 R. Geisberger, P. Sanders, D. Schultes y D. Delling, ``Contraction hierarchies: Faster and simpler
@@ -747,6 +818,14 @@ doi: 10.1007/978-3-540-68552-4\_24.
 D. Luxen y C. Vetter, ``Real-time routing with OpenStreetMap data,'' en \textit{Proc. 19th ACM
 SIGSPATIAL Int. Conf. Advances in Geographic Information Systems}, Chicago, IL, EE.~UU., 2011,
 pp.~513--516, doi: 10.1145/2093973.2094062.
+
+\bibitem{Kuhn1955}
+H. W. Kuhn, ``The Hungarian method for the assignment problem,'' \textit{Naval Research Logistics
+Quarterly}, vol.~2, no.~1--2, pp.~83--97, 1955, doi: 10.1002/nav.3800020109.
+
+\bibitem{Boeing2022}
+G. Boeing, ``Street network models and indicators for every urban area in the world,''
+\textit{Geographical Analysis}, vol.~54, no.~3, pp.~519--535, 2022, doi: 10.1111/gean.12281.
 
 \bibitem{Wu2024}
 L. Wu \textit{et al.}, ``LaDe: The first comprehensive last-mile express dataset from industry,''
