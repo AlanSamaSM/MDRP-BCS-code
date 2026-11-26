@@ -1,0 +1,5 @@
+Escenario,RtP FCFS,RtP RH,Dist/pedido FCFS,Dist/pedido RH,Dist/pedido Δ (%),Utilización FCFS,Utilización RH,Agrupamiento RH,Costo/pedido FCFS,Costo/pedido RH
+S1,7.78,4.944,4.714,4.078,-13.4917,37.693,31.173,2.541,10.796,11.593
+S2,34.92,9.333,4.878,3.599,-26.2198,55.173,41.4,2.797,10.0,10.032
+S3,87.354,18.62,5.068,3.172,-37.4112,66.807,51.444,3.034,10.0,10.0
+S4,203.754,46.203,5.195,2.631,-49.3551,67.272,67.783,3.3,10.0,10.0

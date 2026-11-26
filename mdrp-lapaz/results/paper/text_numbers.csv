@@ -1,0 +1,48 @@
+Sección,Cifra,Valor
+Instancias,Órdenes por semilla (mín),988.0
+Instancias,Órdenes por semilla (máx),1047.0
+Instancias,Preparación P95 (min),16.9119
+Instancias,Área del polígono (km²),8.3559
+Instancias,"Distancia en línea recta, media (km)",2.3896
+Instancias,"Distancia en línea recta, máxima (km)",4.1995
+Calidad,"S1: FCFS entrega antes que RH, base (min)",1.3795
+Calidad,"S1: FCFS entrega antes que RH, inversa (min)",6.767
+Agrupamiento,S1: pedidos de RH que viajan solos (%),25.3633
+Agrupamiento,S4: pedidos de RH en agrupamientos de 3 o 4 (%),80.8835
+Orden de las fases,"Hueco mínimo entre viajes (P1), base, mín (min)",8.3465
+Orden de las fases,"Hueco mínimo entre viajes (P1), base, máx (min)",8.9111
+Orden de las fases,"Hueco mínimo entre viajes (P1), inversa, mín (min)",3.2957
+Orden de las fases,"Hueco mínimo entre viajes (P1), inversa, máx (min)",5.0374
+Red vial,Pares restaurante-cliente,10184.0
+Red vial,Distancia OSRM media (km),3.296
+Red vial,Distancia en línea recta media (km),2.39
+Red vial,Circuidad agregada κ,1.3793
+Red vial,Velocidad media OSRM (m/min),651.1
+Red vial,"Velocidad del segundo control, 651.1/κ (m/min)",472.051
+Controles,"S2: CtD FCFS, línea recta a 651 m/min (min)",41.7665
+Controles,"S2: CtD RH, línea recta a 651 m/min (min)",30.2687
+Controles,"S1: ventaja de RH en CtD, OSRM (min)",-1.3795
+Controles,"S1: ventaja de RH en CtD, 651 m/min (min)",-4.5317
+Controles,"S1: ventaja de RH en CtD, 472 m/min (min)",-2.4624
+Controles,S1: reducción que desaparece con 472 m/min (%),65.6447
+Controles,"S2: ventaja de RH en CtD, OSRM (min)",20.6434
+Controles,"S2: ventaja de RH en CtD, 651 m/min (min)",11.4978
+Controles,"S2: ventaja de RH en CtD, 472 m/min (min)",17.8289
+Controles,S2: reducción que desaparece con 472 m/min (%),69.2255
+Controles,"S3: ventaja de RH en CtD, OSRM (min)",63.133
+Controles,"S3: ventaja de RH en CtD, 651 m/min (min)",37.0904
+Controles,"S3: ventaja de RH en CtD, 472 m/min (min)",53.1669
+Controles,S3: reducción que desaparece con 472 m/min (%),61.7314
+Controles,"S4: ventaja de RH en CtD, OSRM (min)",151.2424
+Controles,"S4: ventaja de RH en CtD, 651 m/min (min)",123.2951
+Controles,"S4: ventaja de RH en CtD, 472 m/min (min)",146.7041
+Controles,S4: reducción que desaparece con 472 m/min (%),83.7612
+Controles,"Reducción que desaparece, mín (%)",61.7314
+Controles,"Reducción que desaparece, máx (%)",83.7612
+Controles,"p Wilcoxon ventaja OSRM vs 651 m/min, máx sobre escenarios",0.002
+Controles,"p Wilcoxon ventaja OSRM vs 472 m/min, máx sobre escenarios",0.0039
+Cómputo,Órdenes de la instancia medida,1038.0
+Cómputo,"Tiempo FCFS por día simulado, mín (s)",1.8
+Cómputo,"Tiempo FCFS por día simulado, máx (s)",2.7
+Cómputo,"Tiempo RH por día simulado, mín (s)",57.0
+Cómputo,"Tiempo RH por día simulado, máx (s)",79.9

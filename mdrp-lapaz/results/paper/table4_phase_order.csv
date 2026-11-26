@@ -1,0 +1,5 @@
+Escenario,Δ CtD (%) base,Δ CtD (%) inversa,Δ SLA (pp) base,Δ SLA (pp) inversa,Gana CtD base,Gana CtD inversa,CtD FCFS inversa,CtD RH inversa,p Wilcoxon CtD inversa,p Wilcoxon SLA inversa
+S1,4.7683,29.8807,-1.143,-14.661,FCFS (8/10),FCFS (10/10),22.6469,29.4139,0.002,0.002
+S2,-36.8183,-14.8488,31.459,19.562,RH (10/10),RH (10/10),36.3601,30.9611,0.002,0.002
+S3,-58.193,-41.534,50.288,34.583,RH (10/10),RH (10/10),63.2441,36.9763,0.002,0.002
+S4,-67.256,-63.1266,36.257,45.104,RH (10/10),RH (10/10),154.4897,56.9656,0.002,0.002

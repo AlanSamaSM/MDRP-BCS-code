@@ -1,0 +1,31 @@
+name: mdrp-lapaz
+
+services:
+  osrm:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1@sha256:855614a38f464b0558a2ad6eaa7cb8c139f39887da9b38b485ce453c6e6e6124
+    command: osrm-routed --algorithm ch --ip 0.0.0.0 --port 5000 /data/bcs-latest.osrm
+    volumes:
+      - ./osrm_data:/data:ro
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5000"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  sim:
+    build: .
+    image: mdrp-lapaz-sim:1.0
+    profiles: ["sim"]
+    depends_on:
+      osrm:
+        condition: service_healthy
+    environment:
+      OSRM_URL: http://osrm:5000
+      USE_EUCLIDEAN_ON_FAILURE: "0"
+      MPLBACKEND: Agg
+    volumes:
+      - ./:/app
+    working_dir: /app

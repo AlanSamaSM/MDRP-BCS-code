@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+results/maps/
+results/experiments/*
+!results/experiments/20261023_233115_osrm/
+!results/experiments/20261023_232220_euclid/
+!results/experiments/20261024_euclid_kappa/
+!results/experiments/20261024_updfirst_osrm/
+!results/experiments/20261024_timing_S1_baja/
+!results/experiments/20261024_timing_S2_moderada/
+!results/experiments/20261024_timing_S3_media/
+!results/experiments/20261024_timing_S4_alta/
+!results/experiments/20261024_repro_check/
+results/logs/
+results/circuity_*/
